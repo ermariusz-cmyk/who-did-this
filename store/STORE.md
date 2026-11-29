@@ -154,9 +154,9 @@ WARTO WIEDZIEĆ
 
 Żaden kot, żadna babcia ani żaden wazon nie ucierpiały.
 
-**Słowa kluczowe (100)**
+**Słowa kluczowe (100 bajtów; polskie litery liczą się podwójnie)**
 
-kot,kotek,chaos,bałagan,zręcznościowa,proca,fizyka,demolka,śmieszna,zwierzak,offline,relaks,dzieci
+kot,kotek,chaos,bałagan,zręcznościowa,proca,fizyka,demolka,śmieszna,zwierzak,offline,relaks
 
 ## Screenshots
 
