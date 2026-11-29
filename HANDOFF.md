@@ -32,7 +32,7 @@ Gra „Who Did This?! Cat Chaos” (HTML5, opakowana Capacitorem 8 na iOS) jest 
 
 ## Zadania
 
-1. **Zapytaj właściciela o Bundle ID** (np. `com.<nazwa>.whodidthis`), zanim cokolwiek utworzysz.
+1. **Bundle ID: `com.loopworks.whodidthis`** (ustalony z właścicielem; przedrostek `com.loopworks` jest wspólny dla wszystkich jego aplikacji). Jest już wpisany w `ios-app/capacitor.config.json`.
 2. **developer.apple.com → Identifiers:** zarejestruj App ID z tym Bundle ID. In-App Purchase jest domyślnie włączone.
 3. **App Store Connect → Apps → „+”:** nowa aplikacja iOS „Who Did This?! Cat Chaos”, język główny English (U.S.), ten Bundle ID, SKU `whodidthis`.
 4. **Wersja 1.0** według `store/STORE.md`:
