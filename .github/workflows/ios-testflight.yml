@@ -55,9 +55,31 @@ jobs:
       - name: Write the App Store Connect key
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        # Rebuilds a clean PEM file from whatever was pasted (lost line breaks,
+        # Windows line endings, spaces, missing header lines), then checks it.
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          KEY_FILE="$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          python3 - "$KEY_FILE" <<'PY'
+          import base64, os, re, sys
+          raw = os.environ.get("ASC_KEY_P8", "")
+          body = re.sub(r"-----(BEGIN|END)[^-]*-----", "", raw)
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", body)
+          print(f"Pasted text: {len(raw)} characters, key body: {len(body)} characters, "
+                f"header present: {'BEGIN PRIVATE KEY' in raw}")
+          try:
+              der = base64.b64decode(body, validate=True)
+          except Exception:
+              der = b""
+          if len(der) < 100:
+              print("::error::ASC_KEY_P8 does not contain a valid .p8 key. Paste the whole file again, "
+                    "including the BEGIN and END lines.")
+              sys.exit(1)
+          lines = [body[i:i + 64] for i in range(0, len(body), 64)]
+          with open(sys.argv[1], "w") as f:
+              f.write("-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n")
+          PY
+          openssl pkey -in "$KEY_FILE" -noout && echo "Key file OK"
 
       - name: Archive
         run: |
