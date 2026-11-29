@@ -106,6 +106,9 @@ p{margin:0}
 .note{border-left:4px solid var(--lamp);padding:2px 0 2px 10px;font-size:.95rem}
 .note.done{border-color:var(--mint)}
 .note.rose{border-color:var(--rose)}
+.house{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.house div{aspect-ratio:16/10;border-radius:12px;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:6px 9px;box-shadow:inset 0 -34px 26px -14px rgba(0,0,0,.65)}.house span{font:800 .95rem/1.1 var(--display);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.sheet.shop h1{margin-bottom:2px}.sheet.shop>p{margin:4px 0}
+.perks{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:3px}.perks li{padding-left:24px;position:relative;font-weight:700}.perks li:before{content:'✓';position:absolute;left:4px;color:var(--mint)}
 .days{display:flex;gap:5px}
 .days i{flex:1;height:8px;border-radius:9px;background:var(--panel-2)}
 .days i.ok{background:var(--lamp)}
@@ -170,7 +173,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INK='#2b2030';
 /* numer wydania: skrypt budujący podmienia 'dev' na znacznik czasu; strona sama sprawdza, czy jest nowsza wersja */
-const BUILD='261123.2145';
+const BUILD='261129.1149';
 if(BUILD!=='dev'&&!window.Capacitor)try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();
   if(v&&v!==BUILD&&!location.search.includes('v='+v))location.replace(location.pathname+'?v='+v)}).catch(()=>{})}catch(e){}
 
@@ -303,7 +306,7 @@ function drawRoomArt(){
 const KEY='kto-to-zrobil-v2';
 const DEF={lang:'en',name:'',color:'rudy',xp:0,coins:0,rounds:0,streak:0,giftDay:'',treeFalls:0,tutDone:false,room:'salon',
   up:{jump:0,paw:0,time:0,combo:0,sly:0},rooms:{salon:{best:0,stars:0},kuchnia:{best:0,stars:0},biuro:{best:0,stars:0},lazienka:{best:0,stars:0},sypialnia:{best:0,stars:0},strych:{best:0,stars:0},ogrod:{best:0,stars:0}},lv:{salon:[],kuchnia:[],biuro:[],lazienka:[],sypialnia:[],strych:[],ogrod:[]},music:true,
-  track:{tree:0,fan:0,curtain:0},trophies:{},acc:[],wear:'',album:[],sound:true};
+  track:{tree:0,fan:0,curtain:0},trophies:{},acc:[],wear:'',album:[],sound:true,full:false};
 let S=JSON.parse(JSON.stringify(DEF));
 try{let r=localStorage.getItem(KEY);
   if(r){const o=JSON.parse(r);S=Object.assign(S,o);for(const k of['up','track'])S[k]=Object.assign({},DEF[k],o[k]||{});
@@ -320,6 +323,23 @@ const ORDER=['salon','kuchnia','biuro','lazienka','sypialnia','strych','ogrod'];
 const passed=id=>S.lv[id].filter(x=>x>0).length;
 const roomOpen=id=>{const i=ORDER.indexOf(id);return i<=0||passed(ORDER[i-1])>=7||S.rooms[ORDER[i-1]].stars>=2};
 const freeOpen=id=>passed(id)>=5;
+const PID='fullhouse',PAID=['lazienka','sypialnia','strych','ogrod'];
+const shop={price:'',busy:false,msg:''};
+const paywalled=id=>APP&&!S.full&&PAID.includes(id);
+function grant(){if(S.full)return;S.full=true;save();shop.msg='thanks';if(mode==='shop'||mode==='home'||mode==='title')render()}
+async function shopInit(){const NP=APP&&plug('NativePurchases');if(!NP)return;
+  try{NP.addListener('transactionUpdated',x=>{if(x&&x.productIdentifier===PID&&!x.revocationDate)grant()})}catch(e){}
+  try{const r=await NP.getProducts({productIdentifiers:[PID],productType:'inapp'});const q=(r.products||[]).find(x=>x.identifier===PID);if(q){shop.price=q.priceString||'';if(mode==='shop'||mode==='home')render()}}catch(e){}
+  try{const r=await NP.getPurchases({onlyCurrentEntitlements:true});if((r.purchases||[]).some(x=>x.productIdentifier===PID&&!x.revocationDate))grant()}catch(e){}}
+async function buyFull(){const NP=plug('NativePurchases');if(!NP||shop.busy)return;shop.busy=true;shop.msg='';render();
+  try{const x=await NP.purchaseProduct({productIdentifier:PID,productType:'inapp',quantity:1});if(x&&x.productIdentifier===PID){shop.busy=false;grant();jingle([523,659,784,1047]);render();return}}
+  catch(e){const m=String((e&&(e.code||e.message))||e);shop.msg=/cancel/i.test(m)?'':/pending|defer|approv/i.test(m)?'pending':'fail'}
+  shop.busy=false;render()}
+async function restoreFull(){const NP=plug('NativePurchases');if(!NP||shop.busy)return;shop.busy=true;shop.msg='';render();
+  try{await NP.restorePurchases()}catch(e){}
+  let ok=false;try{const r=await NP.getPurchases({onlyCurrentEntitlements:true});ok=(r.purchases||[]).some(x=>x.productIdentifier===PID&&!x.revocationDate)}catch(e){}
+  shop.busy=false;if(ok){grant();render()}else{shop.msg='none';render()}}
+function openShop(){LV=null;paused=false;tut=null;mode='shop';result=null;hud.hidden=true;coach.innerHTML='';if(shop.msg!=='pending')shop.msg='';render();sheet.scrollTop=0}
 const nextLevel=()=>{for(const id of ORDER){if(!roomOpen(id))break;const q=LEVELS[id].findIndex((d,i)=>!(S.lv[id][i]>0));if(q>=0)return[id,q]}return null};
 const starSum=()=>ORDER.reduce((a,id)=>a+S.lv[id].reduce((x,y)=>x+(y||0),0),0);
 /* poziomy: [czas, zaglądania, cel, ile, utrudnienie, wynik na trzecią gwiazdkę] */
@@ -374,7 +394,10 @@ en:{
   next:'Next level',retry:'Try again',freePlay:'Free play',freeLock:'Free play opens after level 5',roomLock:n=>`Finish 7 levels in the ${n} to open this room.`,levels:'Levels',goalLbl:'Goal',
   playBig:'Play',contBig:(r,n)=>`Continue · ${r} ${n}`,menuBtn:'Levels and upgrades',verNote:'Test build',paused:'Paused',resume:'Resume',restart:'Start over',quitHome:'Quit to menu',
   roomDone:n=>`<b>${n} complete!</b> All ten levels are done.`,allDone:'<b>You wrecked the whole house!</b> More rooms are on the way. Until then, go for three stars everywhere or try free play.',nextRoom:n=>`Next room: ${n}`,totalStars:(a,b)=>`★ ${a} / ${b}`,
-  print:'Printing!',testSnd:'Test sound',sndHelp:'You should hear a meow. If not, check the mute switch on the side of the phone and the volume, then tap again.',wobble:'Wobbling… hit it again!',roomUp:n=>`<b>${n} unlocked!</b> A new room to wreck.`,lock:n=>`Earn 2 stars in the ${n} to get in.`,music:on=>`Music: ${on?'on':'off'}`,
+  print:'Printing!',shopTitle:'The whole house',shopLine:'Four more rooms and forty more levels, each with its own tricks.',shopP1:'One payment, yours to keep',shopP2:'No ads and no subscriptions',shopP3:'Works on every device with your Apple ID',shopBuy:p=>`Unlock for ${p}`,shopBuy0:'Unlock the whole house',shopSee:'Take a look',shopWait:'One moment…',shopRestore:'Restore purchases',shopLater:'Not now',shopGrownup:'Ask a grown-up before you buy.',shopCard:r=>`${r}: 40 more levels with one purchase.`,
+  shopMsg_fail:'The purchase did not go through. Please try again later.',shopMsg_pending:'Waiting for approval. The rooms unlock as soon as the purchase is approved.',shopMsg_none:'No earlier purchase was found for this Apple ID.',shopMsg_thanks:'Thank you!',
+  shopThanks:'Thank you!',shopThanksLine:'The whole house is yours. Four new rooms are waiting.',shopPlay:r=>`Play the ${r}`,roomUpPaid:r=>`<b>${r}</b> is next. It is part of the whole house: open the menu to take a look.`,
+  testSnd:'Test sound',sndHelp:'You should hear a meow. If not, check the mute switch on the side of the phone and the volume, then tap again.',wobble:'Wobbling… hit it again!',roomUp:n=>`<b>${n} unlocked!</b> A new room to wreck.`,lock:n=>`Earn 2 stars in the ${n} to get in.`,music:on=>`Music: ${on?'on':'off'}`,
   ranks:['Kitten','Youngster','Tomcat','Terror of the block'],
   tro:{star:'Tree-top star',bauble:'Bauble (intact!)',mouse:'Toy mouse',sock:'Odd sock',fish:'Goldfish',bell:'Golden bell',remote:'TV remote',cake:'Cake crumb',spoon:'Silver teaspoon',magnet:'Fridge magnet',clip:'Paperclip chain',pen:'Fancy pen',duck:'Squeaky duck',soap:'Lavender soap',feather:'Goose feather',marble:'Glass marble',acorn:'Lucky acorn'},
   acc:{bow:'Bow tie',bell:'Bell',hat:'Santa hat'},
@@ -424,7 +447,10 @@ pl:{
   next:'Następny poziom',retry:'Spróbuj ponownie',freePlay:'Gra dowolna',freeLock:'Gra dowolna otwiera się po poziomie 5',roomLock:n=>`Zalicz 7 poziomów w pokoju ${n}, żeby otworzyć ten pokój.`,levels:'Poziomy',goalLbl:'Cel',
   playBig:'Graj',contBig:(r,n)=>`Dalej · ${r} ${n}`,menuBtn:'Poziomy i ulepszenia',verNote:'Wersja testowa',paused:'Pauza',resume:'Wróć do gry',restart:'Zacznij od nowa',quitHome:'Wyjdź do menu',
   roomDone:n=>`<b>${n}: komplet!</b> Wszystkie dziesięć poziomów zaliczone.`,allDone:'<b>Cały dom zdemolowany!</b> Kolejne pokoje są w drodze. Do tego czasu zbieraj po trzy gwiazdki albo zagraj w grę dowolną.',nextRoom:n=>`Następny pokój: ${n}`,totalStars:(a,b)=>`★ ${a} / ${b}`,
-  print:'Drukuję!',testSnd:'Test dźwięku',sndHelp:'Powinno być słychać miauknięcie. Jeśli nie, sprawdź przełącznik wyciszenia z boku telefonu i głośność, potem stuknij ponownie.',wobble:'Chwieje się… jeszcze raz!',roomUp:n=>`<b>${n}: nowy pokój odblokowany!</b>`,lock:n=>`Zdobądź 2 gwiazdki w pokoju ${n}, żeby tu wejść.`,music:on=>`Muzyka: ${on?'wł.':'wył.'}`,
+  print:'Drukuję!',shopTitle:'Cały dom',shopLine:'Cztery kolejne pokoje i czterdzieści poziomów, każdy z własnymi sztuczkami.',shopP1:'Jedna płatność, na zawsze',shopP2:'Bez reklam i bez subskrypcji',shopP3:'Działa na każdym urządzeniu z Twoim Apple ID',shopBuy:p=>`Odblokuj za ${p}`,shopBuy0:'Odblokuj cały dom',shopSee:'Zobacz',shopWait:'Chwileczkę…',shopRestore:'Przywróć zakupy',shopLater:'Nie teraz',shopGrownup:'Zanim kupisz, zapytaj dorosłego.',shopCard:r=>`${r}: 40 kolejnych poziomów za jednym zakupem.`,
+  shopMsg_fail:'Zakup się nie udał. Spróbuj ponownie później.',shopMsg_pending:'Czekamy na zgodę. Pokoje otworzą się, gdy tylko zakup zostanie zatwierdzony.',shopMsg_none:'Nie znaleziono wcześniejszego zakupu dla tego Apple ID.',shopMsg_thanks:'Dziękujemy!',
+  shopThanks:'Dziękujemy!',shopThanksLine:'Cały dom jest Twój. Czekają cztery nowe pokoje.',shopPlay:r=>`Graj: ${r}`,roomUpPaid:r=>`Następna jest <b>${r}</b>. To część całego domu: zajrzyj do menu.`,
+  testSnd:'Test dźwięku',sndHelp:'Powinno być słychać miauknięcie. Jeśli nie, sprawdź przełącznik wyciszenia z boku telefonu i głośność, potem stuknij ponownie.',wobble:'Chwieje się… jeszcze raz!',roomUp:n=>`<b>${n}: nowy pokój odblokowany!</b>`,lock:n=>`Zdobądź 2 gwiazdki w pokoju ${n}, żeby tu wejść.`,music:on=>`Muzyka: ${on?'wł.':'wył.'}`,
   ranks:['Kociak','Podrostek','Kocur','Postrach osiedla'],
   tro:{star:'Gwiazda z choinki',bauble:'Bombka (cała!)',mouse:'Mysz-zabawka',sock:'Skarpetka nie do pary',fish:'Złota rybka',bell:'Złoty dzwoneczek',remote:'Pilot od telewizora',cake:'Okruch tortu',spoon:'Srebrna łyżeczka',magnet:'Magnes z lodówki',clip:'Łańcuszek ze spinaczy',pen:'Eleganckie pióro',duck:'Piszcząca kaczka',soap:'Lawendowe mydło',feather:'Gęsie pióro',marble:'Szklana kulka',acorn:'Żołądź na szczęście'},
   acc:{bow:'Muszka',bell:'Dzwoneczek',hat:'Czapka Mikołaja'},
@@ -493,8 +519,10 @@ function warm(){if(IOS)haUnlock();try{if(navigator.audioSession)navigator.audioS
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();
   if(!warm.done){warm.done=1;const sb=AC.createBufferSource();sb.buffer=AC.createBuffer(1,1,22050);sb.connect(AC.destination);sb.start(0)}
   for(const n in SFX){const s=SFX[n];if(s.raw&&!s.dec){s.dec=true;const pr=AC.decodeAudioData(s.raw.slice(0),b=>{s.buf=b},()=>{s.dec=false});if(pr&&pr.catch)pr.catch(()=>{})}}}catch(e){}}
+const CAP=window.Capacitor,APP=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const PLUG={};const plug=n=>{if(n in PLUG)return PLUG[n];let r=null;try{r=CAP&&((CAP.Plugins&&CAP.Plugins[n])||(CAP.registerPlugin&&CAP.registerPlugin(n)))||null}catch(e){}return PLUG[n]=r};
 const HAPT={glass:'LIGHT',ceramic:'LIGHT',thud:'LIGHT',pan:'MEDIUM',tree:'HEAVY',spray:'HEAVY'};
-function hap(n){try{const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(H&&HAPT[n])H.impact({style:HAPT[n]})}catch(e){}}
+function hap(n){if(!APP||!HAPT[n])return;try{const H=plug('Haptics');if(H)H.impact({style:HAPT[n]})}catch(e){}}
 function sfx(n,vol=.6,rate=1){hap(n);if(!S.sound)return true;
   if(IOS&&HA[n]){const a=HA[n].find(x=>x.paused||x.ended)||HA[n][0];try{a.muted=false;a.currentTime=0;a.playbackRate=rate;a.volume=Math.min(1,vol*1.3);const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}return true}
  const s=SFX[n];if(!s||!s.buf||!AC)return false;
@@ -1271,6 +1299,18 @@ function render(){
     ${S.name?`<button type="button" data-act="home">${t('menuBtn')}</button><div class="coins">${t('totalStars',starSum(),ORDER.length*30)}</div>`:''}
     <div class="row" style="justify-content:center">${langBtn()}<button type="button" data-act="snd" style="padding:4px 10px;font-size:.8rem">${t('sound',S.sound)}</button><button type="button" data-act="mus" style="padding:4px 10px;font-size:.8rem">${t('music',S.music)}</button></div>
     <p class="muted">${window.Capacitor?'v1.0':t('verNote')+' · '+BUILD}</p>`;
+  }else if(mode==='shop'){
+    sheet.className='sheet shop';
+    if(S.full)h=`<h1>${t('shopThanks')}</h1><p>${t('shopThanksLine')}</p>
+      <div class="house">${PAID.map(id=>`<div style="background-image:url(a/th_${id}.webp)"><span>${D.room[id][0]}</span></div>`).join('')}</div>
+      <div class="row"><button type="button" class="primary" data-act="play" data-k="lazienka" data-l="0">${t('shopPlay',D.room.lazienka[0])}</button><button type="button" data-act="home">${t('menuBtn')}</button></div>`;
+    else h=`<h1>${t('shopTitle')}</h1><p>${t('shopLine')}</p>
+      <div class="house">${PAID.map(id=>`<div style="background-image:url(a/th_${id}.webp)"><span>${D.room[id][0]}</span></div>`).join('')}</div>
+      <ul class="perks"><li>${t('shopP1')}</li><li>${t('shopP2')}</li><li>${t('shopP3')}</li></ul>
+      ${shop.msg?`<p class="note ${shop.msg==='pending'?'done':'rose'}">${t('shopMsg_'+shop.msg)}</p>`:''}
+      <button type="button" class="primary big" data-act="iapbuy" ${shop.busy?'disabled':''}>${shop.busy?t('shopWait'):shop.price?t('shopBuy',shop.price):t('shopBuy0')}</button>
+      <div class="row" style="justify-content:center"><button type="button" data-act="iaprestore" ${shop.busy?'disabled':''}>${t('shopRestore')}</button><button type="button" data-act="home">${t('shopLater')}</button></div>
+      <p class="muted">${t('shopGrownup')}</p>`;
   }else if(!S.name){
     sheet.className='sheet mid';
     h=`<div class="row"><img class="appicon" src="a/icon.webp" alt=""><div style="flex:1"><h1>${t('title')}</h1><div class="tag">Cat Chaos</div></div>${langBtn()}</div>
@@ -1313,7 +1353,7 @@ function render(){
     ${r.lv?`<div class="card ${r.lv.pass?'gold':''}"><div class="muted">${t('lvName',D.room[roomId][0],r.lv.i+1)}</div><b>${r.lv.pass?t('lvPass'):t('lvFail')}</b>
       <ul class="list"><li class="${r.lv.pass?'ok':''}"><i>${r.lv.pass?'✓':'○'}</i><span>${esc(r.lv.goal)}</span></li><li class="${r.lv.pass&&r.inBed?'ok':''}"><i>${r.lv.pass&&r.inBed?'✓':'○'}</i><span>${t('star2')}</span></li><li class="${r.stars>=3?'ok':''}"><i>${r.stars>=3?'✓':'○'}</i><span>${t('star3',r.lv.s3)}</span></li></ul></div>`:''}
     ${r.record?`<p class="note done"><b>${t('record')}</b></p>`:''}
-    ${r.roomUp?`<p class="note done">${t('roomUp',D.room[r.roomUp][0])}</p>`:''}
+    ${r.roomUp?`<p class="note done">${paywalled(r.roomUp)?t('roomUpPaid',D.room[r.roomUp][0]):t('roomUp',D.room[r.roomUp][0])}</p>`:''}
     ${missions.length?`<ul class="list">${missions.map(q=>`<li class="${q.done?'ok':''}"><i>${q.done?'✓':'○'}</i><span>${D.mis[q.m.id]}</span><span>${q.done?'+20 🐟':''}</span></li>`).join('')}</ul>`:''}
     <p class="note">${r.whoLine}</p>
     ${r.opened?`<p class="note done"><b>${t('pkgLabel')}</b> ${esc(r.pkg)}</p>`:`<div class="card gold"><div class="row"><b>${t('pkgCard')}</b><span class="spacer"></span><button type="button" class="primary pkg" data-act="open">${t('open')}</button></div></div>`}
@@ -1324,7 +1364,7 @@ function render(){
   }else{
     const l=level(),a=lvlStart(l),b=lvlStart(l+1),pc=Math.round((S.xp-a)/(b-a)*100),gap=giftGap(),day=gap===1?Math.min(S.streak+1,7):1;
     h=`<div class="row"><img class="appicon sm" src="a/icon.webp" alt=""><div style="flex:1"><h1>${t('title')}</h1><div class="tag">Cat Chaos</div></div><span class="coins">🐟 ${S.coins}</span></div>
-    <div class="card"><div class="row"><b>${esc(S.name)}</b><span class="muted">${t('rankLine',rank(),l)}</span><span class="spacer"></span>${langBtn()}<button type="button" data-act="snd" style="padding:4px 10px;font-size:.8rem">${t('sound',S.sound)}</button><button type="button" data-act="mus" style="padding:4px 10px;font-size:.8rem">${t('music',S.music)}</button><button type="button" data-act="tst" style="padding:4px 10px;font-size:.8rem">${t('testSnd')}</button></div>
+    <div class="card"><div class="row"><b>${esc(S.name)}</b><span class="muted">${t('rankLine',rank(),l)}</span><span class="spacer"></span>${langBtn()}<button type="button" data-act="snd" style="padding:4px 10px;font-size:.8rem">${t('sound',S.sound)}</button><button type="button" data-act="mus" style="padding:4px 10px;font-size:.8rem">${t('music',S.music)}</button><button type="button" data-act="tst" style="padding:4px 10px;font-size:.8rem">${t('testSnd')}</button>${APP&&!S.full?`<button type="button" data-act="iaprestore" style="padding:4px 10px;font-size:.8rem">${t('shopRestore')}</button>`:''}</div>
       <div class="row"><div class="bar"><i style="width:${pc}%"></i></div><span class="muted">${S.xp-a} / ${b-a}</span></div></div>
     ${gap>=1?`<div class="card gold"><div class="row"><div style="flex:1"><b>${t('bowlDay',day)}</b><div class="muted">${gap>=3&&gap<99&&S.rounds?t('bowlSulk',esc(S.name)):t('bowlHint')}</div></div><button type="button" class="primary pkg" data-act="gift">+${GIFT[day-1]} 🐟</button></div>
       <div class="days">${GIFT.map((g,i)=>`<i class="${i<day-1?'ok':''}"></i>`).join('')}</div></div>`
@@ -1332,10 +1372,13 @@ function render(){
     ${diag?`<p class="muted">${t('sndHelp')}<br><code>${esc(sndStatus())}</code></p>`:''}
     <div class="tabs">${Object.keys(D.tabs).map(k=>`<button type="button" data-act="tab" data-k="${k}" aria-pressed="${tab===k}">${D.tabs[k]}</button>`).join('')}</div>`;
     if(tab==='pokoje'){
-      h+=Object.keys(ROOMS).map(id=>{const sv=S.rooms[id],open=roomOpen(id),L=S.lv[id],nx=L.findIndex((x,q)=>!(x>0));const cur=nx<0?(L.length<10?L.length:-1):nx,tot=L.reduce((a,x)=>a+(x||0),0);
+      h+=Object.keys(ROOMS).filter(id=>!paywalled(id)).map(id=>{const sv=S.rooms[id],open=roomOpen(id),L=S.lv[id],nx=L.findIndex((x,q)=>!(x>0));const cur=nx<0?(L.length<10?L.length:-1):nx,tot=L.reduce((a,x)=>a+(x||0),0);
         return `<div class="card ${open?'':'locked'}"><div class="row"><div style="flex:1"><h2>${D.room[id][0]}</h2><div class="muted">${open?D.room[id][1]:t('roomLock',D.room[ORDER[ORDER.indexOf(id)-1]][0])}</div></div>${open?`<span class="coins">★ ${tot}/30</span>`:`<span class="muted">${t('locked')}</span>`}</div>
           ${open?`<div class="lv-grid">${LEVELS[id].map((d,q)=>{const st=L[q]||0,ok=q<=Math.max(cur<0?9:cur,0)||st>0;return `<button type="button" class="lvb${q===cur?' cur':''}" data-act="play" data-k="${id}" data-l="${q}" ${ok?'':'disabled'} aria-label="${t('lvShort',q+1)}">${q+1}<small>${'★'.repeat(st)||(ok?'·':'🔒')}</small></button>`}).join('')}</div>
           <div class="row">${freeOpen(id)?`<button type="button" data-act="play" data-k="${id}">${t('freePlay')}</button><span class="muted">${t('best',sv.best)}</span>`:`<span class="muted">${t('freeLock')}</span>`}</div>`:''}</div>`}).join('')
+      +(APP&&!S.full?`<div class="card gold"><div class="row"><div style="flex:1"><h2>${t('shopTitle')}</h2><div class="muted">${t('shopCard',PAID.map(id=>D.room[id][0]).join(', '))}</div></div><span class="coins">🔒</span></div>
+          <div class="house">${PAID.map(id=>`<div style="background-image:url(a/th_${id}.webp)"><span>${D.room[id][0]}</span></div>`).join('')}</div>
+          <div class="row"><button type="button" class="primary" data-act="shop">${shop.price?t('shopBuy',shop.price):t('shopSee')}</button></div></div>`:'')
       +`<div class="row"><button type="button" data-act="tutorial">${t('tutAgain')}</button></div>`;
     }else if(tab==='ulepszenia'){
       h+=UP.map(k=>{const lv=S.up[k],c=COST[lv];
@@ -1357,6 +1400,7 @@ function render(){
 }
 const peekPlan=()=>{const n=LV?LV.peeks:room.peeks,T=roundT;if(n===0)return[];if(n===1)return[T*rnd(.45,.6)];return n===3?[T*rnd(.74,.8),T*rnd(.48,.55),T*rnd(.24,.3)]:[T*rnd(.62,.74),T*rnd(.28,.4)]};
 function brief(id,li){
+  if(paywalled(id)){openShop();return}
   roomId=ROOMS[id]?id:'salon';LV=li==null?null:mkLV(roomId,li);S.room=roomId;mode='brief';result=null;missions=[];peekTimes=[];setup();cat.sleep=true;
   tut=S.tutDone?null:{step:0};
   if(tut){startPlay();return}
@@ -1390,6 +1434,9 @@ sheet.addEventListener('click',e=>{
   else if(a==='tutorial'){S.tutDone=false;brief('salon',0)}
   else if(a==='play')brief(k,b.dataset.l===undefined||b.dataset.l===''?null:+b.dataset.l);
   else if(a==='go')startPlay();
+  else if(a==='shop')openShop();
+  else if(a==='iapbuy')buyFull();
+  else if(a==='iaprestore'){if(mode!=='shop')openShop();restoreFull()}
   else if(a==='open'){result.opened=true;jingle([659,784,988,1319]);render()}
   else if(a==='gift'){const gap=giftGap();if(gap<1)return;S.streak=gap===1?(S.streak%7)+1:1;S.coins+=GIFT[S.streak-1];S.giftDay=dayStr();save();jingle([523,784,1047]);render()}
   else if(a==='buy'){const c=COST[S.up[k]];if(S.up[k]<5&&S.coins>=c){S.coins-=c;S.up[k]++;save();jingle([523,659,784]);render()}}
@@ -1447,6 +1494,7 @@ function sayTest(list){const fs=clamp(W/(cv.clientWidth||W),1,1.5),bad=[];let be
     const L=layText({text,big,x},fs,1.4);if(L.x-L.w/2<-.5||L.x+L.w/2>W+.5)bad.push(text+' ('+Math.round(L.x-L.w/2)+'..'+Math.round(L.x+L.w/2)+')')}
   let i=0;texts=[];for(const text of list.slice(0,9)){say(i%2?W:0,200+i*52,text,i%3?'#fff':'#ffd75e',i%4===0);i++}
   return{bad,before,total}}
+shopInit();
 window.__game={ev:c=>eval(c),setScore:v=>{score=v},texts:allTexts,sayTest,coachTest:tx=>{setCoach('<small>🎯</small><span>'+esc(tx)+'</span>','gold');return Math.max(0,coach.scrollHeight-coach.clientHeight)},bot:botRound,get s(){return{mode,score,timeLeft,cat,tree,objs,tut,peek,zoom,zm,rs,S}},set time(v){timeLeft=v},zoom:()=>{zm=100;startZoom()}};
 })();
 </script>

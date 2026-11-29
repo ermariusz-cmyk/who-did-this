@@ -10,7 +10,24 @@ Ten katalog zamienia grę z przeglądarki w aplikację iOS (przez Capacitor). Gr
 2. **Identyfikator aplikacji** (Bundle ID), na przykład `com.twojanazwa.whodidthis`. Wymyślasz go sam, raz na zawsze.
 3. **Wpis aplikacji w App Store Connect**: https://appstoreconnect.apple.com → Aplikacje → „+” → Nowa aplikacja → iOS, nazwa „Who Did This?! Cat Chaos”, język główny angielski, wybrany Bundle ID.
 
+4. **Umowa o płatnych aplikacjach** (konieczna, żeby działał zakup w aplikacji, nawet w TestFlight): App Store Connect → Business → Agreements → „Paid Apps”, potem konto bankowe i formularze podatkowe (dla Polski m.in. formularz W-8BEN).
+5. **Zakup w aplikacji** o identyfikatorze **`fullhouse`**: wszystkie pola są w `store/STORE.md`, sekcja „In-app purchase”.
+
 Teksty do sklepu, zrzuty ekranu i ikona leżą w katalogu `store/`.
+
+## Jak działa zakup
+
+- Darmowe: Salon, Kuchnia, Biuro (30 poziomów). Zakup `fullhouse` (jednorazowy, „Non-Consumable”) otwiera Łazienkę, Sypialnię, Strych i Ogród.
+- Okno zakupu pojawia się, gdy gracz chce wejść do płatnego pokoju albo stuknie kartę „Cały dom” w menu.
+- „Przywróć zakupy” jest w oknie zakupu i w menu (Apple tego wymaga).
+- Przy starcie gra pyta Apple o zakupy tego Apple ID, więc po reinstalacji albo na nowym telefonie pokoje otwierają się same. Działa też zgoda rodzica (Ask to Buy) zatwierdzona później.
+- Wersja w przeglądarce (GitHub Pages, itch.io) nie ma blokady i nadal jest cała za darmo.
+
+## Testowanie zakupu
+
+1. App Store Connect → Użytkownicy i dostęp → Sandbox → dodaj testera (nowy e-mail, którego nie używasz jako Apple ID).
+2. Na iPhonie: Ustawienia → App Store → na dole „Konto sandbox” → zaloguj się testerem.
+3. Zainstaluj wersję z TestFlight i kup „Cały dom”. Sandbox nie pobiera pieniędzy.
 
 ## Droga A: bez Maca (GitHub buduje za Ciebie)
 
@@ -48,7 +65,7 @@ npm run ios:sync
 npm run ios:open
 ```
 
-W Xcode: zaznacz projekt **App** → Signing & Capabilities → wybierz swój Team i wpisz Bundle ID. Potem Product → Archive → Distribute App → App Store Connect.
+W Xcode: zaznacz projekt **App** → Signing & Capabilities → wybierz swój Team, wpisz Bundle ID i dodaj „+ Capability” → **In-App Purchase**. Potem Product → Archive → Distribute App → App Store Connect.
 
 Po każdej zmianie w grze wystarczy `npm run ios:sync`.
 

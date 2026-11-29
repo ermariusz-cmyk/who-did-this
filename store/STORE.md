@@ -12,7 +12,7 @@ Everything below is ready to paste into App Store Connect. Character limits are 
 | Secondary category | Games → Action |
 | Age rating | 4+ (answer "None" to every content question) |
 | Kids Category | No (stay in the normal 4+ listing) |
-| Price | Free (or paid, your choice; there are no in-app purchases) |
+| Price | Free, with one optional in-app purchase (see below) |
 | Languages | English (primary), Polish |
 | Devices | iPhone |
 | Privacy policy URL | https://ermariusz-cmyk.github.io/who-did-this/privacy.html |
@@ -22,9 +22,32 @@ Everything below is ready to paste into App Store Connect. Character limits are 
 
 ## App Privacy questionnaire
 
-Choose **"Data Not Collected"**. The app has no accounts, analytics, ads or third-party SDKs and saves progress only on the device.
+Choose **"Data Not Collected"**. The app has no accounts, analytics, ads or tracking and saves progress only on the device. The in-app purchase is handled entirely by Apple (StoreKit), so the developer receives no payment or purchase data.
 
 Export compliance: the app uses no encryption (`ITSAppUsesNonExemptEncryption = false` is set by the build).
+
+## In-app purchase
+
+Create it in App Store Connect → your app → Monetization → In-App Purchases → "+".
+
+| Field | Value |
+|---|---|
+| Type | **Non-Consumable** |
+| Reference name | Whole house |
+| Product ID | **fullhouse** (must match exactly; the game asks for this ID) |
+| Price | USD 2.99 (Apple sets PLN and other currencies automatically, about 14.99 zł) |
+| Family Sharing | On (one purchase covers the whole family) |
+| Availability | All countries where the app is sold |
+| Display name (EN, 30) | The Whole House |
+| Description (EN, 45) | Four more rooms and forty more levels |
+| Display name (PL, 30) | Cały dom |
+| Description (PL, 45) | Cztery kolejne pokoje i 40 poziomów |
+| Review screenshot | `store/iap-review-en.png` |
+| Review notes | The Living Room, Kitchen and Home Office (30 levels) are free. This purchase unlocks the Bathroom, Bedroom, Attic and Garden. To reach the purchase screen: open "Levels and upgrades" and tap the "The whole house" card. "Restore purchases" is on the same screen and on the main menu. |
+
+The very first in-app purchase must be submitted together with an app version: on the version page, under "In-App Purchases and Subscriptions", select it before you press "Add for Review".
+
+Before purchases work at all (even in TestFlight), the **Paid Apps Agreement** must be active: App Store Connect → Business → Agreements, plus bank account and tax forms.
 
 ## English (U.S.)
 
@@ -61,9 +84,13 @@ REASONS TO COME BACK
 • A daily bowl that gets fuller every day you return.
 • Free play in every room once you know your way around.
 
+FREE TO START
+• The Living Room, Kitchen and Office, 30 levels in all, are free.
+• One purchase unlocks the whole house: four more rooms and 40 more levels. No subscriptions, nothing to buy twice, and Family Sharing is on.
+
 GOOD TO KNOW
 • Plays offline. Perfect for airports, queues and waiting rooms.
-• No ads. No in-app purchases. No accounts. No data collected.
+• No ads. No accounts. No data collected.
 • Short rounds of about 45 seconds.
 • English and Polish.
 
@@ -115,9 +142,13 @@ PO CO WRACAĆ
 • Miska dnia, która jest pełniejsza z każdym dniem powrotu.
 • Gra dowolna w każdym pokoju, kiedy już go poznasz.
 
+NA START ZA DARMO
+• Salon, Kuchnia i Biuro, w sumie 30 poziomów, są darmowe.
+• Jeden zakup otwiera cały dom: cztery kolejne pokoje i 40 poziomów. Bez subskrypcji, nic nie kupujesz dwa razy, działa Chmura rodzinna.
+
 WARTO WIEDZIEĆ
 • Działa offline. Idealna na lotnisko, kolejkę i poczekalnię.
-• Bez reklam. Bez zakupów w aplikacji. Bez kont. Bez zbierania danych.
+• Bez reklam. Bez kont. Bez zbierania danych.
 • Krótkie rundy, około 45 sekund.
 • Po angielsku i po polsku.
 
@@ -137,4 +168,4 @@ kot,kotek,chaos,bałagan,zręcznościowa,proca,fizyka,demolka,śmieszna,zwierzak
 
 ## Notes for App Review
 
-The whole game is available from the first launch. No login, no purchases, no network access needed.
+No login and no network access needed. The first three rooms are free; the in-app purchase "The Whole House" (fullhouse) unlocks the other four. To test it with a sandbox account: Levels and upgrades → "The whole house" card → Unlock.
