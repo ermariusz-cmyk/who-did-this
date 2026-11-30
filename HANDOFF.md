@@ -88,3 +88,7 @@ Gra „Who Did This?! Cat Chaos” (HTML5, opakowana Capacitorem 8 na iOS) jest 
 Zrobione: App ID, aplikacja w App Store Connect, build 4 (TestFlight działa na iPhonie, budowany przez GitHub Actions: `.github/workflows/ios-testflight.yml`), strona wersji 1.0 EN i PL (zrzuty 6,3" ze `store/screenshots-6.3/`), App Information (kategorie, wiek 4+), App Privacy („Data Not Collected”), cena Free, dostępność bez Chin i Korei, zakup `fullhouse` wypełniony.
 
 Czeka: aktywacja umowy Paid Apps (weryfikacja banku i podatków do 24 h). Potem: na stronie wersji 1.0 sekcja „In-App Purchases and Subscriptions” → dołączyć `fullhouse`. Do zrobienia przez właściciela: trader status (DSA) w Business. Na końcu „Add for Review” robi właściciel.
+
+## 30.11.2026: wysłane do recenzji
+
+Wersja 1.0 (build 4) i zakup `fullhouse` wysłane razem do App Review. Publikacja ręczna: po akceptacji właściciel klika „Release This Version”, najlepiej po zatwierdzeniu DSA. Przy odrzuceniu: poprawić według maila od Apple, nowy build przez GitHub Actions (Run workflow) i ponowne zgłoszenie.
