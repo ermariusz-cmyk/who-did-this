@@ -321,7 +321,7 @@ const rank=()=>{const l=level();return LG().ranks[l<3?0:l<6?1:l<10?2:3]};
 const tiedLevel=()=>Math.min(2,Math.floor(S.treeFalls/3));
 const ORDER=['salon','kuchnia','biuro','lazienka','sypialnia','strych','ogrod'];
 const passed=id=>S.lv[id].filter(x=>x>0).length;
-const roomOpen=id=>{const i=ORDER.indexOf(id);return i<=0||passed(ORDER[i-1])>=7||S.rooms[ORDER[i-1]].stars>=2};
+const roomOpen=id=>{const i=ORDER.indexOf(id);return i<=0||(S.full&&PAID.includes(id))||passed(ORDER[i-1])>=7||S.rooms[ORDER[i-1]].stars>=2};
 const freeOpen=id=>passed(id)>=5;
 const PID='fullhouse',PAID=['lazienka','sypialnia','strych','ogrod'];
 const shop={price:'',busy:false,msg:''};
