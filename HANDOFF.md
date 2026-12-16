@@ -92,3 +92,7 @@ Czeka: aktywacja umowy Paid Apps (weryfikacja banku i podatków do 24 h). Potem:
 ## 30.11.2026: wysłane do recenzji
 
 Wersja 1.0 (build 4) i zakup `fullhouse` wysłane razem do App Review. Publikacja ręczna: po akceptacji właściciel klika „Release This Version”, najlepiej po zatwierdzeniu DSA. Przy odrzuceniu: poprawić według maila od Apple, nowy build przez GitHub Actions (Run workflow) i ponowne zgłoszenie.
+
+## 16.12.2026: ponowne wysłanie
+
+Odrzucenie 2.1 (Information Needed): Apple chciało nagrania z iPhone'a od uruchomienia aplikacji i opisu w Notes. Poprawka w buildzie 5: płatne pokoje otwierają się od razu po zakupie (wcześniej były „Locked” do czasu postępów). Wysłane dwa filmy w odpowiedziach App Review, notatki zaktualizowane, wersja 1.0 z buildem 5 wysłana ponownie.
