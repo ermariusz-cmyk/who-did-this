@@ -1,15 +1,14 @@
 # Handoff: Who Did This?! Cat Chaos w App Store
 
-Stan na 16.12.2026. Raportuj po polsku.
+Stan na 17.12.2026. Raportuj po polsku.
 
 ## Gdzie jesteśmy
 
-**Wersja 1.0 (build 5) i zakup `fullhouse` czekają na recenzję Apple** (status „Waiting for Review”, wysłane 16.12.2026). Właściciel czeka na maila od Apple.
+**Gra jest wydana.** 17.12.2026 Apple zaakceptowało wersję 1.0 (build 5) i zakup `fullhouse`; status „Ready for Distribution” (publikacja automatyczna). DSA, bank i podatki aktywne. Link: https://apps.apple.com/app/id6840689574
 
 ## Następny krok
 
-- **Akceptacja:** właściciel sprawdza w App Store Connect → Business, czy DSA (trader status, 27 krajów UE) jest zatwierdzony, potem na stronie wersji 1.0 klika **Release This Version** (publikacja jest ustawiona na ręczną).
-- **Pytanie lub odrzucenie:** poproś o pełną treść wiadomości z App Store Connect → App Review → Messages, popraw, zbuduj nowy build (niżej) i wyślij ponownie. Po zmianach na stronie wersji odrzuconej trzeba kliknąć „Update Review”, inaczej „Resubmit to App Review” jest szary.
+Nic pilnego. Kolejne wersje: zmiany w kodzie, build z `inputs[version]` podniesionym (np. 1.1), w App Store Connect nowa wersja („+” przy iOS App), build, „What's New”, wysłanie do recenzji.
 
 ## Najważniejsze dane
 
@@ -40,6 +39,7 @@ Po wysłaniu nowego buildu: na stronie wersji w sekcji Build podmień build na n
 
 1. 30.11.2026, build 4: odrzucenie 2.1 „Information Needed”. Apple chciało nagrania z iPhone'a zaczynającego się od uruchomienia aplikacji i opisu (cel, dostęp, usługi zewnętrzne, regiony).
 2. 16.12.2026, build 5: poprawka, po której płatne pokoje otwierają się od razu po zakupie (wcześniej były „Locked” do czasu postępów w darmowych pokojach). Dwa filmy wysłane w odpowiedziach App Review, notatka w App Review Information → Notes zaktualizowana. Wysłane ponownie.
+3. 17.12.2026: zaakceptowane i wydane.
 
 ## Zasady
 
